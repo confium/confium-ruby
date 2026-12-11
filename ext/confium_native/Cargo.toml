@@ -25,9 +25,9 @@ build = "build.rs"
 pgp = ["rnp"]
 
 [dependencies]
-confium-coordinator = "0.8"
-confium-net-noise = "0.8"
-confium-net-tcp = "0.8"
+confium-coordinator = "0.10"
+confium-net-noise = "0.10"
+confium-net-tcp = "0.10"
 # rb-sys for Ruby C API access.
 rb-sys = { version = "0.9.124", features = ["global-allocator"] }
 
@@ -37,16 +37,16 @@ rb-sys = { version = "0.9.124", features = ["global-allocator"] }
 magnus = { version = "0.9", features = ["bytes"] }
 
 # Confium crates — all from crates.io so gem install works without workspace checkout.
-confium-core = "0.2"
-confium-transparency = { version = "0.9", features = ["calendar"] }
-confium-composite = "0.3.1"
-confium-attributes = "0.3.1"
-confium-pki = "0.5.6"
-confium-store = "0.5.8"
-confium-deployment = "0.3"
+confium-core = "0.10"
+confium-transparency = { version = "0.10", features = ["calendar"] }
+confium-composite = "0.10"
+confium-attributes = "0.10"
+confium-pki = "0.10"
+confium-store = "0.10"
+confium-deployment = "0.10"
 confium-tc = "0.10"
-confium-tc-frost-p256 = "0.4"
-confium-tc-elgamal-p256 = "0.4"
+confium-tc-frost-p256 = "0.10"
+confium-tc-elgamal-p256 = "0.10"
 confium-tc-cmp20 = "0.10"
 confium-tc-gg18 = "0.10"
 
@@ -62,12 +62,13 @@ p256 = { version = "0.13", features = ["ecdsa"] }
 num-bigint = "0.4"
 num-traits = "0.2"
 
-ed25519-dalek = { version = "2", features = ["rand_core"] }
-rand_core = { version = "0.6", default-features = false, features = ["getrandom"] }
+ed25519-dalek = { version = "3", features = ["rand_core"] }
+rand = "0.10"
 
 sha2 = "0.10"
 subtle = "2"
 chrono = "0.4"
+jiff = "1"
 hex = "0.4"
 serde_json = "1"
 
