@@ -31,7 +31,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  freshness:
+    name: engine freshness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The gem builds against crates.io pins in Cargo.lock; shipping a
+      # gem from stale engine crates serves an old engine under a new
+      # gem version. Bump the confium-* pins and re-lock before tagging.
+      - name: Fail when engine pins lag crates.io
+        run: python3 scripts/check-engine-freshness.py
+
   build:
+    needs: [freshness]
     name: extension — ${{ matrix.platform }} / Ruby ${{ matrix.abi }}
     runs-on: ${{ matrix.runner }}
     strategy:
