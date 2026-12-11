@@ -71,19 +71,17 @@ impl Certificate {
     }
 
     fn not_before_iso8601(&self) -> String {
-        let dt: DateTime<Utc> = self.inner.not_before_chrono();
-        dt.to_rfc3339()
+        self.inner.not_before_timestamp().to_string()
     }
 
     fn not_after_iso8601(&self) -> String {
-        let dt: DateTime<Utc> = self.inner.not_after_chrono();
-        dt.to_rfc3339()
+        self.inner.not_after_timestamp().to_string()
     }
 
     fn valid_at(&self, iso8601: String) -> Result<bool, Error> {
-        let now = DateTime::parse_from_rfc3339(&iso8601)
-            .map_err(|e| crate::util::arg_error(format!("invalid ISO8601 time: {e}")))?
-            .with_timezone(&Utc);
+        let now: jiff::Timestamp = iso8601
+            .parse()
+            .map_err(|e| crate::util::arg_error(format!("invalid ISO8601 time: {e}")))?;
         Ok(self.inner.is_within_validity(now))
     }
 
@@ -212,7 +210,7 @@ impl SignedData {
     }
 
     fn signing_time_iso8601(&self) -> Option<String> {
-        self.inner.borrow().signing_time().map(|t| t.to_rfc3339())
+        self.inner.borrow().signing_time().map(|t| t.to_string())
     }
 
     fn content_type(&self) -> String {

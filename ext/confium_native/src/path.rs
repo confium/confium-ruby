@@ -71,11 +71,11 @@ fn validate(args: &[Value]) -> Result<magnus::typed_data::Obj<PathResult>, Error
         out
     };
 
-    let now = match now_iso8601 {
-        Some(s) => chrono::DateTime::parse_from_rfc3339(&s)
-            .map_err(|e| crate::util::arg_error(format!("invalid time: {e}")))?
-            .with_timezone(&Utc),
-        None => Utc::now(),
+    let now: jiff::Timestamp = match now_iso8601 {
+        Some(s) => s
+            .parse()
+            .map_err(|e| crate::util::arg_error(format!("invalid time: {e}")))?,
+        None => jiff::Timestamp::now(),
     };
 
     let path = CertPath {

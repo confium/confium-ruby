@@ -49,11 +49,11 @@ impl Actor {
     }
 
     fn registered_at_iso8601(&self) -> String {
-        self.inner.borrow().registered_at.to_rfc3339()
+        self.inner.borrow().registered_at.to_string()
     }
 
     fn expires_at_iso8601(&self) -> Option<String> {
-        self.inner.borrow().expires_at.map(|t| t.to_rfc3339())
+        self.inner.borrow().expires_at.map(|t| t.to_string())
     }
 
     fn certificate_count(&self) -> usize {
