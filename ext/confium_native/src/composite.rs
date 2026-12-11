@@ -19,7 +19,7 @@ use magnus::{
     Module, Object, RHash, Ruby, TryConvert, TypedData, Value,
 };
 use crate::util::{bytes_from_value, bytes_to_rstring, confium_error, new_details};
-use rand_core::OsRng;
+use rand::rng;
 
 #[derive(TypedData, DataTypeFunctions)]
 #[magnus(class = "Confium::Composite::Signature", size)]
@@ -243,8 +243,7 @@ fn sign_p256(ruby: &Ruby, private_key: Value, message: Value) -> Result<RHash, E
 }
 
 fn generate_ed25519_keypair(ruby: &Ruby) -> Result<RHash, Error> {
-    let mut rng = OsRng;
-    let signing = SigningKey::generate(&mut rng);
+    let signing = SigningKey::generate(&mut rng());
     let verifying = signing.verifying_key();
     let result = ruby.hash_new();
     result.aset("private_key", bytes_to_rstring(ruby, &signing.to_bytes()))?;
