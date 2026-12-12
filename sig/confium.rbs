@@ -459,6 +459,7 @@ module Confium::TC
   module Cmp20
     def self.keygen: (Integer threshold, Integer party_count) -> Hash[String, untyped]
     def self.sign: (Array[String] shares, Integer threshold, String message_bytes) -> String
+    def self.verify: (String public_key_bytes, String message_bytes, String signature_bytes, ?String curve) -> bool
 
     class MtaError < StandardError
     end
@@ -478,6 +479,10 @@ module Confium::TC
   module Gg18
     def self.keygen: (Integer threshold, Integer party_count) -> Hash[String, untyped]
     def self.sign: (Array[String] shares, Integer threshold, String message_bytes) -> String
+  end
+
+  module MlDsa
+    def self.verify: (String public_key_bytes, String message_bytes, String signature_bytes, ?String params) -> bool
   end
 
   class SigningSession
