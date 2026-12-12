@@ -11,6 +11,9 @@ RSpec.describe 'Confium conformance corpus replay' do
     sibling = File.expand_path('../../../confium/crates/confium-conformance/fixtures', __dir__)
     return sibling if Dir.exist?(sibling)
 
+    checked_out = File.expand_path('../../.conformance-src/crates/confium-conformance/fixtures', __dir__)
+    return checked_out if Dir.exist?(checked_out)
+
     nil
   end
 
