@@ -232,7 +232,11 @@ pub fn init(ruby: &Ruby, parent: magnus::RModule) -> Result<(), Error> {
     let cmp20 = tc.define_module("Cmp20")?;
     cmp20.define_module_function("keygen", function!(cmp20_keygen, 2))?;
     cmp20.define_module_function("sign", function!(cmp20_sign, 3))?;
+    cmp20.define_module_function("verify", function!(cmp20_verify, -1))?;
     crate::tc_mta::init(ruby, &cmp20)?;
+
+    let mldsa = tc.define_module("MlDsa")?;
+    mldsa.define_module_function("verify", function!(mldsa_verify, -1))?;
 
     let gg18 = tc.define_module("Gg18")?;
     gg18.define_module_function("keygen", function!(gg18_keygen, 2))?;
@@ -314,6 +318,83 @@ fn cmp20_sign(
         None,
     );
     Ok(bytes_to_rstring(ruby, &sig))
+}
+
+fn cmp20_verify(args: &[Value]) -> Result<bool, Error> {
+    let parsed = magnus::scan_args::scan_args::<(Value, Value, Value), (Option<String>,), (), (), (), ()>(args)?;
+    let (pk_val, msg_val, sig_val) = parsed.required;
+    let curve = parsed.optional.0.unwrap_or_else(|| "P-256".to_string());
+    let pk = bytes_from_value(pk_val)?;
+    let msg = bytes_from_value(msg_val)?;
+    let sig = bytes_from_value(sig_val)?;
+
+    match curve.trim().to_ascii_uppercase().as_str() {
+        "P-256" | "P256" => {
+            use p256_ecdsa::ecdsa::signature::Verifier as _;
+            let Ok(vk) = p256_ecdsa::ecdsa::VerifyingKey::from_sec1_bytes(&pk) else {
+                return Ok(false);
+            };
+            let Ok(sig) = p256_ecdsa::ecdsa::Signature::from_slice(&sig) else {
+                return Ok(false);
+            };
+            Ok(vk.verify(&msg, &sig).is_ok())
+        }
+        "P-384" | "P384" => {
+            use p384::ecdsa::signature::Verifier as _;
+            let Ok(vk) = p384::ecdsa::VerifyingKey::from_sec1_bytes(&pk) else {
+                return Ok(false);
+            };
+            let Ok(sig) = p384::ecdsa::Signature::from_slice(&sig) else {
+                return Ok(false);
+            };
+            Ok(vk.verify(&msg, &sig).is_ok())
+        }
+        "P-521" | "P521" => {
+            use p521::ecdsa::signature::Verifier as _;
+            let Ok(vk) = p521::ecdsa::VerifyingKey::from_sec1_bytes(&pk) else {
+                return Ok(false);
+            };
+            let Ok(sig) = p521::ecdsa::Signature::from_slice(&sig) else {
+                return Ok(false);
+            };
+            Ok(vk.verify(&msg, &sig).is_ok())
+        }
+        other => Err(crate::util::arg_error(format!(
+            "unknown curve {other:?}: expected P-256, P-384, or P-521"
+        ))),
+    }
+}
+
+fn verify_mldsa_set<P: ml_dsa::MlDsaParams>(pk: &[u8], msg: &[u8], sig: &[u8]) -> bool {
+    let Ok(vk_enc) = ml_dsa::EncodedVerifyingKey::<P>::try_from(pk) else {
+        return false;
+    };
+    let vk = ml_dsa::VerifyingKey::<P>::decode(&vk_enc);
+    let Ok(sig_enc) = ml_dsa::EncodedSignature::<P>::try_from(sig) else {
+        return false;
+    };
+    let Some(sig) = ml_dsa::Signature::<P>::decode(&sig_enc) else {
+        return false;
+    };
+    vk.verify_with_context(msg, &[], &sig)
+}
+
+fn mldsa_verify(args: &[Value]) -> Result<bool, Error> {
+    let parsed = magnus::scan_args::scan_args::<(Value, Value, Value), (Option<String>,), (), (), (), ()>(args)?;
+    let (pk_val, msg_val, sig_val) = parsed.required;
+    let params = parsed.optional.0.unwrap_or_else(|| "ML-DSA-65".to_string());
+    let pk = bytes_from_value(pk_val)?;
+    let msg = bytes_from_value(msg_val)?;
+    let sig = bytes_from_value(sig_val)?;
+
+    match params.trim().to_ascii_uppercase().as_str() {
+        "ML-DSA-44" => Ok(verify_mldsa_set::<ml_dsa::MlDsa44>(&pk, &msg, &sig)),
+        "ML-DSA-65" => Ok(verify_mldsa_set::<ml_dsa::MlDsa65>(&pk, &msg, &sig)),
+        "ML-DSA-87" => Ok(verify_mldsa_set::<ml_dsa::MlDsa87>(&pk, &msg, &sig)),
+        other => Err(crate::util::arg_error(format!(
+            "unknown ML-DSA parameter set {other:?}: expected ML-DSA-44, ML-DSA-65, or ML-DSA-87"
+        ))),
+    }
 }
 
 // ===== GG18 in-process keygen / sign =====

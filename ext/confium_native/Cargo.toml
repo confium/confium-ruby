@@ -57,6 +57,11 @@ confium-tc-frost-ed25519 = "0.10"
 
 # P-256 scalar/point types used by the TC surface.
 p256 = { version = "0.13", features = ["ecdsa"] }
+# Multi-curve ECDSA and FIPS 204 ML-DSA verification for the TC verify surface.
+p256_ecdsa = { package = "p256", version = "0.14", features = ["ecdsa"] }
+p384 = { version = "0.14", features = ["ecdsa"] }
+p521 = { version = "0.14", features = ["ecdsa"] }
+ml-dsa = "0.1"
 
 # Hex integer codecs for the MtA surface.
 num-bigint = "0.4"
