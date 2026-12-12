@@ -47,7 +47,7 @@ RSpec.describe 'Confium conformance corpus replay' do
     dir = corpus_dir
     skip 'CONFIUM_CONFORMANCE_DIR not set and sibling confium checkout absent' unless dir
 
-    files = Dir.glob(File.join(dir, '*.json'))
+    files = Dir.children(dir).select { |f| f.end_with?('.json') }.sort.map { |f| File.join(dir, f) }
     expect(files).not_to be_empty
 
     checked = 0
