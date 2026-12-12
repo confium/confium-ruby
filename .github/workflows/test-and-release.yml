@@ -71,6 +71,13 @@ jobs:
           echo "RUSTFLAGS=-C link-arg=-static-libgcc" >> "$GITHUB_ENV"
           echo "stub include dir: $stub_path"
 
+      - name: Provide stdbool.h for bindgen on Linux Ruby 3.2
+        # Ubuntu's Ruby 3.2.11 binary was compiled with GCC 15 (-std=gnu23,
+        # where bool is a keyword without <stdbool.h>); clang bindgen runs
+        # in C17 mode and rejects the bare bool keyword in Ruby's headers.
+        if: runner.os == 'Linux' && matrix.ruby == '3.2'
+        run: echo "BINDGEN_EXTRA_CLANG_ARGS=-include stdbool.h" >> "$GITHUB_ENV"
+
       - name: Build native extension
         run: bundle exec rake compile
 
