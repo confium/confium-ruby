@@ -330,6 +330,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "confium-bp512"
+version = "0.10.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3307d76b521f3933f862e9ce7981c48b30199cb9bf6ec6a01311203c525cc9c2"
+dependencies = [
+ "ecdsa 0.17.1",
+ "elliptic-curve 0.14.3",
+ "primefield",
+ "primeorder 0.14.0",
+ "sha2 0.11.0",
+]
+
+[[package]]
 name = "confium-composite"
 version = "0.10.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -629,6 +642,7 @@ version = "0.3.0"
 dependencies = [
  "chrono",
  "confium-attributes",
+ "confium-bp512",
  "confium-composite",
  "confium-coordinator",
  "confium-core",

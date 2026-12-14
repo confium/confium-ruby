@@ -359,8 +359,18 @@ fn cmp20_verify(args: &[Value]) -> Result<bool, Error> {
             };
             Ok(vk.verify(&msg, &sig).is_ok())
         }
+        "BP512" | "bp512" | "BRAINPOOLP512R1" | "brainpoolP512r1" | "CMP20-ECDSA-BP512" => {
+            use confium_bp512::ecdsa::signature::Verifier as _;
+            let Ok(vk) = confium_bp512::ecdsa::VerifyingKey::from_sec1_bytes(&pk) else {
+                return Ok(false);
+            };
+            let Ok(sig) = confium_bp512::ecdsa::Signature::from_slice(&sig) else {
+                return Ok(false);
+            };
+            Ok(vk.verify(&msg, &sig).is_ok())
+        }
         other => Err(crate::util::arg_error(format!(
-            "unknown curve {other:?}: expected P-256, P-384, or P-521"
+            "unknown curve {other:?}: expected P-256, P-384, P-521, or brainpoolP512r1"
         ))),
     }
 }
