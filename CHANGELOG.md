@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.11.0] — 2026-12-14
+
+### Added
+
+- `Confium::TC::Cmp20.verify` accepts brainpoolP512r1 (`"BP512"` /
+  `"brainpoolP512r1"`), backed by the `confium-bp512` curve crate
+  (RFC 5639 §3.7; cross-verified against the OpenSSL CLI).
+- The conformance corpus replays `CMP20-ECDSA-BP512`.
+
+### Changed
+
+- Engine crates follow the v0.10.11 line.
+
 ## [0.8.0] — UNRELEASED (code on main; release on the owner's tag)
 
 ### Changed
