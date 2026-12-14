@@ -119,6 +119,13 @@ jobs:
           echo "stub include dir: $stub_path"
 
       - name: Compile extension into its ABI window
+        env:
+          # Ruby 3.2.11's headers use `bool` without including
+          # <stdbool.h>, which breaks rb-sys's bindgen pass on the
+          # hosted runner's libclang ("unknown type name 'bool'").
+          # Pre-including stdbool.h restores the parse (the 0.8.0
+          # release predated the 3.2.11 toolcache).
+          BINDGEN_EXTRA_CLANG_ARGS: "-include stdbool.h"
         run: |
           bundle exec rake compile:release
           ext="$(find lib/confium_native -maxdepth 1 -name 'confium_native.*' -type f)"
