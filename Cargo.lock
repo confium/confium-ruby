@@ -322,18 +322,18 @@ checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 
 [[package]]
 name = "confium-attributes"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b55614e7c8db68952080aca3c06d493b2e6aa7c3bded92e0c665e4cf08bd0a1"
+checksum = "f26ae4fb766169143f4092047b5c0260af4d6ea650a224292b7e515879b98086"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "confium-bp512"
-version = "0.10.10"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3307d76b521f3933f862e9ce7981c48b30199cb9bf6ec6a01311203c525cc9c2"
+checksum = "6310861a496b091352e6d2dcb509273e7678356d5467b754480dc828acc33e5b"
 dependencies = [
  "ecdsa 0.17.1",
  "elliptic-curve 0.14.3",
@@ -344,12 +344,12 @@ dependencies = [
 
 [[package]]
 name = "confium-composite"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b594173b766e2ba7e13e0a882653dde048fc0821049c31bbb272aff3bb7c0e1"
+checksum = "bffebdcd1d21082073180533d0969f573a1ff63bc3b4f877af4e2d0963460091"
 dependencies = [
  "ed25519-dalek",
- "ed448-goldilocks",
+ "ed448-goldilocks 0.9.0",
  "getrandom 0.4.3",
  "p256 0.14.0",
  "p384",
@@ -364,9 +364,9 @@ dependencies = [
 
 [[package]]
 name = "confium-coordinator"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e5d2b37195f0623248c786fd38a1316c4127d2d70934cca61d22be570c1ef1c1"
+checksum = "b8764f7d2718e24d28246ab868895a42b0177189b5e841dc82951a4c74d9e664"
 dependencies = [
  "confium-net",
  "getrandom 0.4.3",
@@ -384,9 +384,9 @@ dependencies = [
 
 [[package]]
 name = "confium-core"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f9749b824dbe384dfbd3a2e83da54d66a844cbc05ef8a5b2348a6b6d14e7c2b4"
+checksum = "80c0160ced3be252a30837936dd5c3c6c55f009c0788bc3c6a9ba10f172a5db3"
 dependencies = [
  "aes-gcm 0.11.1",
  "inventory",
@@ -398,9 +398,9 @@ dependencies = [
 
 [[package]]
 name = "confium-deployment"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aada65b5915e1e06a79bb4a80f6c9a58b2755ec2c8f93d9fa38630f3c76c17b9"
+checksum = "e7dbea8e0aaa71f5d7ab49983770e5fda196528ec55f5f4036df4d7e2683c122"
 dependencies = [
  "confium-signatif",
  "hex",
@@ -412,10 +412,30 @@ dependencies = [
 ]
 
 [[package]]
-name = "confium-net"
-version = "0.10.6"
+name = "confium-hybrid-kem"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eee11c27a77b106e4ed61c9cd2ae120f852e3e08fb7c15ddb5237aab8bd1bab1"
+checksum = "17fed8cbb3f1c362cf9b1b48cb1884836ce6614be9db26b295d58158f9afdda2"
+dependencies = [
+ "confium-tc-ecdh",
+ "confium-tc-ml-kem",
+ "elliptic-curve 0.14.3",
+ "getrandom 0.4.3",
+ "ml-kem",
+ "p256 0.14.0",
+ "p384",
+ "p521",
+ "sha3",
+ "shake",
+ "thiserror",
+ "zeroize",
+]
+
+[[package]]
+name = "confium-net"
+version = "0.10.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1a20d410b951d5e3a30cf38cf6994e03ff24d2eb396a80ea95d338ba2e18b936"
 dependencies = [
  "inventory",
  "snafu",
@@ -424,13 +444,17 @@ dependencies = [
 
 [[package]]
 name = "confium-net-noise"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "71ec595b818ac90385966da55ba512486ec507b85e4f212922c1b5957e9c678b"
+checksum = "6690dadc5bd2e5d8806caa40db2d735ff1185aec7e971cdff0c270c455e8b750"
 dependencies = [
+ "aes-gcm 0.11.1",
+ "confium-hybrid-kem",
  "confium-net",
+ "confium-tc-ml-kem",
  "inventory",
  "sha2 0.11.0",
+ "sha3",
  "snafu",
  "snow",
  "url",
@@ -439,9 +463,9 @@ dependencies = [
 
 [[package]]
 name = "confium-net-tcp"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "29de1aa37b8cea9135c31f81c95098a78772e22ba3eaf7b211fd3882851e7cb0"
+checksum = "3c1e161d86b18dcc94a3b764702617ee2f48e3231a23811602752dbe8fa62606"
 dependencies = [
  "confium-net",
  "inventory",
@@ -451,9 +475,9 @@ dependencies = [
 
 [[package]]
 name = "confium-pki"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bd2336b3278d09c9b3650c7664f0214f9e0f193ad08611b7ce5a9355575c4961"
+checksum = "dfc0f3f3cac6e4a7815175263da07181cea903c57c5062b20f2658ab4e0dea3d"
 dependencies = [
  "data-encoding",
  "der 0.8.2",
@@ -467,9 +491,9 @@ dependencies = [
 
 [[package]]
 name = "confium-signatif"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fda6389bac88ed12734152e401e3a996d5a76a141e2ec4ae6183e5fd932a6024"
+checksum = "db9d4d38ed09fbb398fb2b0fcd291bf1cc935e805875a6aa7e7389df4c16c943"
 dependencies = [
  "base64ct",
  "confium-composite",
@@ -487,9 +511,9 @@ dependencies = [
 
 [[package]]
 name = "confium-store"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8e3308e415866eb762704aa3404b8aec870e7b70251449905e0892d4b28f9f3"
+checksum = "174969c7fd68109088e1f91a17a69418a0e02440fc214c3e6c97174d36df0ba2"
 dependencies = [
  "inventory",
  "snafu",
@@ -497,9 +521,9 @@ dependencies = [
 
 [[package]]
 name = "confium-tc"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "34039372406eeba1b4024a14dc59bbb7a88ac03e566a53d188dafe63a30fe512"
+checksum = "a4d1627b0e06a06b0204e76e65d87eeb8a1f5d933256bad9eb400f964852bcfe"
 dependencies = [
  "confium-tc-core",
  "hmac 0.13.0",
@@ -519,10 +543,11 @@ dependencies = [
 
 [[package]]
 name = "confium-tc-cmp20"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8b3b1a047f67d9a7cdbf312433d85c389b3ac601d033948ef99cc4d5eea263e7"
+checksum = "47b01cf53cd8dbc5ba8dfb3a7b7c5b60e236d0906b36e31302ba7baeb7350838"
 dependencies = [
+ "confium-bp512",
  "confium-tc",
  "ecdsa 0.17.1",
  "elliptic-curve 0.14.3",
@@ -540,9 +565,9 @@ dependencies = [
 
 [[package]]
 name = "confium-tc-core"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e434760de00cf7b91005dec1503df3400fcfd5a0cb3bf9d799be0fbd5601a1c7"
+checksum = "62f13196aa41780cda8c110e8ec7a8a6f105764eb250eaa80c78d1853777758c"
 dependencies = [
  "getrandom 0.4.3",
  "hex",
@@ -561,10 +586,33 @@ dependencies = [
 ]
 
 [[package]]
-name = "confium-tc-elgamal-p256"
-version = "0.10.6"
+name = "confium-tc-ecdh"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d44e7ed2ebb7929117c3b7b271be74ebf717ac1e027b711323c224d4525a2f4"
+checksum = "cc4bc3cf6efd8021885aa9e458b2c65ae918f5936791f6bf967dbe088410ac7a"
+dependencies = [
+ "confium-bp512",
+ "confium-tc",
+ "curve25519-dalek 5.0.0",
+ "elliptic-curve 0.14.3",
+ "getrandom 0.4.3",
+ "inventory",
+ "num-bigint",
+ "p256 0.14.0",
+ "p384",
+ "sha2 0.11.0",
+ "shake",
+ "thiserror",
+ "x25519-dalek",
+ "x448",
+ "zeroize",
+]
+
+[[package]]
+name = "confium-tc-elgamal-p256"
+version = "0.10.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "badd6fbe44ab427cbb8299f64fd92dcdadba37b52a6459038aef9cf63c265cfa"
 dependencies = [
  "getrandom 0.4.3",
  "p256 0.14.0",
@@ -576,9 +624,9 @@ dependencies = [
 
 [[package]]
 name = "confium-tc-frost-ed25519"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cdd954980d1e897e31185ed2d12148d444aade8018498bbd70d3c13440278ec7"
+checksum = "ad3da7e1310864bff6d92826f25403d90682362dc0ebf7b77035d0be8f8f1093"
 dependencies = [
  "confium-tc",
  "curve25519-dalek 5.0.0",
@@ -590,9 +638,9 @@ dependencies = [
 
 [[package]]
 name = "confium-tc-frost-p256"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6db93b4aba50c9d35e5e74711e6d6db42b9022a5212e0c5d3ba73737a159e19a"
+checksum = "7c95dc0a2e979c722242b7ed3b3f1c8bd3fc7b4a35dc771c9b41a09edf8d89ed"
 dependencies = [
  "elliptic-curve 0.14.3",
  "getrandom 0.4.3",
@@ -604,9 +652,9 @@ dependencies = [
 
 [[package]]
 name = "confium-tc-gg18"
-version = "0.10.6"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fcbd660b6d3f5e2aa8c441782a712b98195f1cbec8856d4ac22f6d6ae587b16b"
+checksum = "3b69b746a669ec1b800cc842b7e19bc04a82f49fe0a0dc955ed68eee06eb3a4f"
 dependencies = [
  "confium-tc",
  "crypto-bigint 0.7.12",
@@ -619,10 +667,28 @@ dependencies = [
 ]
 
 [[package]]
-name = "confium-transparency"
-version = "0.10.6"
+name = "confium-tc-ml-kem"
+version = "0.10.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b2f44ecf95a544d896acf62fed58c95007beaaaf27d9a0f13b29bbb8935150ee"
+checksum = "77f8b65ffbf8193aea04e57eb72cd675d34512fda660862150f11a06341d912d"
+dependencies = [
+ "aes-gcm 0.11.1",
+ "confium-tc",
+ "getrandom 0.4.3",
+ "inventory",
+ "ml-kem",
+ "serde",
+ "sha3",
+ "shake",
+ "thiserror",
+ "zeroize",
+]
+
+[[package]]
+name = "confium-transparency"
+version = "0.10.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "959c11bb46f396e806ac0dbefaed7fcf4c2e63af969f6fb73898324103862791"
 dependencies = [
  "ed25519-dalek",
  "hex",
@@ -995,6 +1061,17 @@ dependencies = [
 
 [[package]]
 name = "ed448-goldilocks"
+version = "0.7.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "87b5fa9e9e3dd5fe1369f380acd3dcdfa766dbd0a1cd5b048fb40e38a6a78e79"
+dependencies = [
+ "fiat-crypto 0.1.20",
+ "hex",
+ "subtle",
+]
+
+[[package]]
+name = "ed448-goldilocks"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "88322282bccdc6fa7ab65b0c30cb877fba541547653436d08bb775fa4a4307b4"
@@ -1043,6 +1120,7 @@ dependencies = [
  "digest 0.11.3",
  "ff 0.14.0",
  "group 0.14.0",
+ "hkdf",
  "hybrid-array",
  "pem-rfc7468 1.0.0",
  "pkcs8 0.11.0",
@@ -1283,6 +1361,15 @@ name = "hex"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+
+[[package]]
+name = "hkdf"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4aaa26c720c68b866f2c96ef5c1264b3e6f473fe5d4ce61cd44bbe913e553018"
+dependencies = [
+ "hmac 0.13.0",
+]
 
 [[package]]
 name = "hmac"
@@ -1584,6 +1671,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "kem"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "01737161ba802849cfd486b5bd209d38ba4943494c249a8126005170c7621edd"
+dependencies = [
+ "crypto-common 0.2.2",
+ "rand_core 0.10.1",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1706,6 +1803,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "ml-kem"
+version = "0.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "db23cb70644d33429056b818d723b97a1c4f830086d8240a6650c6e87331f7f1"
+dependencies = [
+ "hybrid-array",
+ "kem",
+ "module-lattice",
+ "pkcs8 0.11.0",
+ "rand_core 0.10.1",
+ "sha3",
+ "shake",
+ "zeroize",
+]
+
+[[package]]
 name = "module-lattice"
 version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1714,6 +1827,7 @@ dependencies = [
  "ctutils",
  "hybrid-array",
  "num-traits",
+ "zeroize",
 ]
 
 [[package]]
@@ -2051,6 +2165,12 @@ dependencies = [
  "ppv-lite86",
  "rand_core 0.6.4",
 ]
+
+[[package]]
+name = "rand_core"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "90bde5296fc891b0cef12a6d03ddccc162ce7b2aff54160af9338f8d40df6d19"
 
 [[package]]
 name = "rand_core"
@@ -2396,6 +2516,17 @@ dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
  "digest 0.11.3",
+]
+
+[[package]]
+name = "sha3"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bc9bad02c26382724b2d2692c6f179285e4b54eeecd7968f52a50059c3c11759"
+dependencies = [
+ "digest 0.11.3",
+ "keccak",
+ "sponge-cursor",
 ]
 
 [[package]]
@@ -3052,6 +3183,17 @@ dependencies = [
  "curve25519-dalek 5.0.0",
  "rand_core 0.10.1",
  "zeroize",
+]
+
+[[package]]
+name = "x448"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c4cd07d4fae29e07089dbcacf7077cd52dce7760125ca9a4dd5a35ca603ffebb"
+dependencies = [
+ "ed448-goldilocks 0.7.2",
+ "hex",
+ "rand_core 0.5.1",
 ]
 
 [[package]]
