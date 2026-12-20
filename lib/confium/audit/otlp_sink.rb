@@ -41,6 +41,7 @@ module Confium
       attr_reader :dropped
 
       def write(record)
+        record = Record.from_hash(record) unless record.is_a?(Record)
         payload = envelope(record)
         deliver(JSON.generate(payload))
       rescue StandardError => e
@@ -94,26 +95,18 @@ module Confium
 
       def log_record(record)
         {
-          'timeUnixNano' => (parse_time(record['timestamp']) * 1_000_000_000).to_i.to_s,
-          'severityNumber' => SEVERITY.fetch(record['result'], 9),
-          'severityText' => record['result'] == 'success' ? 'INFO' : 'ERROR',
-          'body' => { 'stringValue' => "#{record['operation']} #{record['result']}".strip },
+          'timeUnixNano' => (record.timestamp.to_f * 1_000_000_000).to_i.to_s,
+          'severityNumber' => SEVERITY.fetch(record.result, 9),
+          'severityText' => record.success? ? 'INFO' : 'ERROR',
+          'body' => { 'stringValue' => "#{record.operation} #{record.result}".strip },
           'attributes' => attributes_for(record)
         }
       end
 
       def attributes_for(record)
-        record.except('timestamp').map do |key, value|
+        record.to_h.except('timestamp').map do |key, value|
           { 'key' => key, 'value' => { 'stringValue' => value.to_s } }
         end
-      end
-
-      def parse_time(timestamp)
-        return Time.now.to_f unless timestamp.is_a?(String)
-
-        Time.parse(timestamp).to_f
-      rescue ArgumentError
-        Time.now.to_f
       end
     end
   end

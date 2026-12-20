@@ -168,6 +168,7 @@ end
 
 === `Confium::Audit` — structured audit trail
 - `Audit.sink =` / `Audit.sink` / `Audit.enabled?` / `Audit.record(...)`
+- `Record` — typed audit event (`timestamp`, `operation`, `actor`, `algorithm`, `payload_hash`, `result`, `error`; `#success?` / `#failure?`, `#to_h`, `#to_json`) received by every sink
 - `Sink` (base) / `MemorySink` / `StderrSink` / `FileSink`
 - `OtlpSink.new(endpoint:, headers:, service_name:, ...)` — OTLP/HTTP export with retry and `#dropped` counter
 
