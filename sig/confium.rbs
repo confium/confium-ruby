@@ -127,21 +127,50 @@ module Confium
     def self.sink=: (Sink? sink) -> void
     def self.enabled?: () -> bool
 
+    # Typed audit event delivered to every sink.
+    class Record
+      SUCCESS: String
+      FAILURE: String
+
+      attr_reader timestamp: Time
+      attr_reader operation: String
+      attr_reader actor: String?
+      attr_reader algorithm: String?
+      attr_reader payload_hash: String
+      attr_reader result: String
+      attr_reader error: String?
+
+      def initialize: (operation: String, ?timestamp: Time | String | nil, ?actor: String?, ?algorithm: String?, ?payload_hash: String, ?result: String, ?error: String?) -> void
+      def self.from_hash: (Hash[String, untyped] hash) -> Record
+      def success?: () -> bool
+      def failure?: () -> bool
+      def to_h: () -> Hash[String, untyped]
+      def to_json: (?JSON::State? state) -> String
+      def ==: (untyped other) -> bool
+      def eql?: (untyped other) -> bool
+      def hash: () -> Integer
+      def inspect: () -> String
+
+      private
+
+      def coerce_time: (untyped value) -> Time
+    end
+
     # Base class for audit sinks. The native extension dispatches
     # records by calling `.call(record)`.
     class Sink
-      def write: (untyped record) -> void
-      def call: (untyped record) -> void
+      def write: (Record record) -> void
+      def call: (Record record) -> void
       def close: () -> void
     end
 
     class MemorySink < Sink
-      include Enumerable[untyped]
+      include Enumerable[Record]
       def initialize: () -> void
-      def records: () -> Array[untyped]
+      def records: () -> Array[Record]
       def clear: () -> void
-      def each: () { (untyped record) -> void } -> void
-                | () -> Enumerator[untyped, void]
+      def each: () { (Record record) -> void } -> void
+                | () -> Enumerator[Record, void]
     end
 
     class StderrSink < Sink
@@ -157,16 +186,15 @@ module Confium
       SEVERITY: Hash[String, Integer]
       attr_reader dropped: Integer
       def initialize: (?endpoint: String, ?headers: Hash[String, String], ?service_name: String, ?timeout: Integer, ?retries: Integer, ?retry_base: Float) -> void
-      def write: (Hash[String, untyped] record) -> void
+      def write: (Record | Hash[String, untyped] record) -> void
       def close: () -> void
 
       private
 
-      def envelope: (Hash[String, untyped] record) -> Hash[String, untyped]
+      def envelope: (Record record) -> Hash[String, untyped]
       def headers: () -> Hash[String, String]
-      def log_record: (Hash[String, untyped] record) -> Hash[String, untyped]
-      def attributes_for: (Hash[String, untyped] record) -> Array[Hash[String, untyped]]
-      def parse_time: (untyped timestamp) -> Float
+      def log_record: (Record record) -> Hash[String, untyped]
+      def attributes_for: (Record record) -> Array[Hash[String, untyped]]
       def deliver: (String body) -> untyped
     end
   end

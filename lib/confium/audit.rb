@@ -84,8 +84,10 @@ module Confium
         }.compact
       end
 
-      def to_json(*args)
-        to_h.to_json(*args)
+      def to_json(state = nil)
+        return to_h.to_json if state.nil?
+
+        to_h.to_json(state)
       end
 
       def ==(other)
