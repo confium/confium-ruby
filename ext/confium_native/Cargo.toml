@@ -62,6 +62,7 @@ p256_ecdsa = { package = "p256", version = "0.14", features = ["ecdsa"] }
 p384 = { version = "0.14", features = ["ecdsa"] }
 p521 = { version = "0.14", features = ["ecdsa"] }
 confium-bp512 = { version = "0.10.10", features = ["ecdsa"] }
+k256 = { version = "0.14", features = ["ecdsa"] }
 ml-dsa = "0.1"
 
 # Hex integer codecs for the MtA surface.
