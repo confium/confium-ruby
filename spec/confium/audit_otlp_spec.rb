@@ -33,13 +33,23 @@ RSpec.describe Confium::Audit::OtlpSink do
   end
 
   let(:record) do
-    {
-      'operation' => 'composite_sign',
-      'result' => 'success',
-      'algorithm' => 'Ed25519+P256',
-      'payload_hash' => 'deadbeef',
-      'timestamp' => '2026-08-24T12:00:00Z'
-    }
+    Confium::Audit::Record.new(
+      operation: 'composite_sign',
+      result: 'success',
+      algorithm: 'Ed25519+P256',
+      payload_hash: 'deadbeef',
+      timestamp: '2026-08-24T12:00:00Z'
+    )
+  end
+
+  let(:failure_record) do
+    Confium::Audit::Record.new(
+      operation: 'composite_sign',
+      result: 'failure',
+      algorithm: 'Ed25519+P256',
+      payload_hash: 'deadbeef',
+      timestamp: '2026-08-24T12:00:00Z'
+    )
   end
 
   after { collector.stop.call }
@@ -70,7 +80,7 @@ RSpec.describe Confium::Audit::OtlpSink do
   end
 
   it 'maps failure results to ERROR severity' do
-    sink_for(collector.port).write(record.merge('result' => 'failure'))
+    sink_for(collector.port).write(failure_record)
     envelope = JSON.parse(collector.requests.pop['body'])
     log = envelope['resourceLogs'].first['scopeLogs'].first['logRecords'].first
     expect(log['severityText']).to eq('ERROR')
@@ -135,11 +145,11 @@ end
 
 describe 'retry with backoff' do
   let(:flaky_record) do
-    {
-      'operation' => 'composite_sign',
-      'result' => 'success',
-      'timestamp' => '2026-08-24T12:00:00Z'
-    }
+    Confium::Audit::Record.new(
+      operation: 'composite_sign',
+      result: 'success',
+      timestamp: '2026-08-24T12:00:00Z'
+    )
   end
 
   it 'retries a failed delivery and succeeds on the second attempt' do

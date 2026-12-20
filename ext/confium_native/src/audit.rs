@@ -1,8 +1,8 @@
 //! Confium::Audit — Ruby surface for audit logging.
 //!
 //! Stores the sink callback as a module-level instance variable on
-//! Confium::Audit. The sink is a Ruby Proc that receives an audit
-//! record Hash.
+//! Confium::Audit. The sink is a Ruby Proc (or sink object) that
+//! receives a typed `Confium::Audit::Record`.
 //!
 //! In addition to the user-facing `record` function, this module
 //! exposes `fire_event` for the rest of the native extension to
@@ -15,6 +15,49 @@ use magnus::{function, prelude::*, Error, Module, Ruby, Value};
 use sha2::{Digest, Sha256};
 
 const SINK_IVAR: &str = "@sink";
+
+/// Assemble the String-keyed attribute hash for one audit event.
+fn attribute_hash(
+    ruby: &Ruby,
+    operation: &str,
+    result: &str,
+    actor: Option<&str>,
+    algorithm: Option<&str>,
+    payload_hash: &str,
+    error: Option<&str>,
+) -> magnus::RHash {
+    let h = ruby.hash_new();
+    let _ = h.aset("timestamp", chrono::Utc::now().to_rfc3339());
+    let _ = h.aset("operation", operation);
+    if let Some(a) = actor {
+        let _ = h.aset("actor", a);
+    }
+    if let Some(alg) = algorithm {
+        let _ = h.aset("algorithm", alg);
+    }
+    let _ = h.aset("payload_hash", payload_hash);
+    let _ = h.aset("result", result);
+    if let Some(e) = error {
+        let _ = h.aset("error", e);
+    }
+    h
+}
+
+/// Wrap the attribute hash into a typed `Confium::Audit::Record` via
+/// `Record.from_hash`. Falls back to the raw hash if the Ruby companion
+/// has not been loaded (or record construction fails).
+fn typed_record(ruby: &Ruby, audit_mod: &magnus::RModule, h: magnus::RHash) -> Value {
+    match audit_mod.const_get::<_, magnus::RClass>("Record") {
+        Ok(class) => match class.funcall::<_, _, Value>("from_hash", (h,)) {
+            Ok(record) => record,
+            Err(e) => {
+                eprintln!("confium: audit record construction failed (using raw hash): {e:?}");
+                h.as_value()
+            }
+        },
+        Err(_) => h.as_value(),
+    }
+}
 
 /// Best-effort audit event emitter. Called from signing / verification
 /// entry points after the operation completes (whether successful or
@@ -65,22 +108,21 @@ pub(crate) fn fire_event(
         })
         .unwrap_or_default();
 
-    let h = ruby.hash_new();
-    let _ = h.aset("timestamp", chrono::Utc::now().to_rfc3339());
-    let _ = h.aset("operation", operation);
-    let _ = h.aset("result", result);
-    let _ = h.aset("payload_hash", payload_hex);
-    if let Some(a) = algorithm {
-        let _ = h.aset("algorithm", a);
-    }
-    if let Some(e) = error {
-        let _ = h.aset("error", e);
-    }
+    let h = attribute_hash(
+        &ruby,
+        operation,
+        result,
+        None,
+        algorithm,
+        &payload_hex,
+        error,
+    );
+    let record = typed_record(&ruby, &audit_mod, h);
 
     // The sink may be a Proc or any object responding to #call
     // (e.g. Confium::Audit::MemorySink). If it raises, log to stderr
     // but don't propagate — audit must not break signing.
-    if let Err(e) = sink.funcall::<_, _, Value>("call", (h,)) {
+    if let Err(e) = sink.funcall::<_, _, Value>("call", (record,)) {
         eprintln!("confium: audit sink raised (audit event dropped): {e:?}");
     }
 }
@@ -106,29 +148,25 @@ fn record(
         return Ok(());
     }
 
-    let h = ruby.hash_new();
-    let _ = h.aset("timestamp", chrono::Utc::now().to_rfc3339());
-    let _ = h.aset("operation", operation);
-    if let Some(a) = actor {
-        let _ = h.aset("actor", a);
-    }
-    if let Some(alg) = algorithm {
-        let _ = h.aset("algorithm", alg);
-    }
-    let _ = h.aset("payload_hash", payload_hash);
-    let _ = h.aset("result", result);
-    if let Some(e) = error {
-        let _ = h.aset("error", e);
-    }
+    let h = attribute_hash(
+        &ruby,
+        &operation,
+        &result,
+        actor.as_deref(),
+        algorithm.as_deref(),
+        &payload_hash,
+        error.as_deref(),
+    );
+    let record = typed_record(&ruby, &audit_mod, h);
 
     let _: Value = sink
-        .funcall("call", (h,))
+        .funcall("call", (record,))
         .map_err(|e| crate::util::runtime(e.to_string()))?;
     Ok(())
 }
 
-/// Set the global audit sink. `callback` is a Proc that receives a Hash
-/// or nil to disable auditing.
+/// Set the global audit sink. `callback` is a Proc (or sink object)
+/// that receives a `Confium::Audit::Record`, or nil to disable auditing.
 fn set_sink(callback: Value) -> Result<(), Error> {
     let ruby = Ruby::get().map_err(|e| crate::util::runtime(e.to_string()))?;
     let audit_mod: magnus::RModule = ruby

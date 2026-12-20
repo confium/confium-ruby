@@ -48,9 +48,11 @@ RSpec.describe Confium::Audit do
     described_class.sink = ->(r) { records << r }
     described_class.record('sign', 'hash123', 'success', 'alice', 'Ed25519', nil)
     expect(records.size).to eq(1)
-    expect(records[0]['operation']).to eq('sign')
-    expect(records[0]['actor']).to eq('alice')
-    expect(records[0]['result']).to eq('success')
+    expect(records[0]).to be_a(Confium::Audit::Record)
+    expect(records[0].operation).to eq('sign')
+    expect(records[0].actor).to eq('alice')
+    expect(records[0].result).to eq('success')
+    expect(records[0].success?).to be(true)
   end
 
   it 'disables when sink is set to nil' do
