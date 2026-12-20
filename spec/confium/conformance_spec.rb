@@ -71,6 +71,8 @@ RSpec.describe 'Confium conformance corpus replay' do
                 Confium::TC::Cmp20.verify(pk, msg, sig, 'P-521')
               when 'CMP20-ECDSA-BP512'
                 Confium::TC::Cmp20.verify(pk, msg, sig, 'BP512')
+              when 'CMP20-ECDSA-SECP256K1'
+                Confium::TC::Cmp20.verify(pk, msg, sig, 'SECP256K1')
               when 'Threshold-ML-DSA-44'
                 Confium::TC::MlDsa.verify(pk, msg, sig, 'ML-DSA-44')
               when 'Threshold-ML-DSA-65'
