@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.10.21.0] — 2026-12-24
+
+### Added
+
+- `Confium::TC::Cmp20.verify` accepts secp256k1 (`"SECP256K1"` /
+  `"CMP20-ECDSA-SECP256K1"`), backed by `k256`; the conformance corpus
+  replays `CMP20-ECDSA-SECP256K1`.
+
+### Changed
+
+- Engine crates follow the v0.10.21 line (locked pins refreshed).
+
+### Fixed
+
+- Audit sinks take a typed `Audit::Record`; `to_json` accepts the JSON
+  state; RBS signatures updated for `Record` (from #114 follow-ups).
+
 ## [0.10.11.0] — 2026-12-14
 
 ### Added
