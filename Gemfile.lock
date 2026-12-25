@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    confium (0.10.11.0)
+    confium (0.10.21.0)
       rb_sys (~> 0.9.39)
 
 GEM
